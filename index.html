@@ -1,0 +1,799 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>План разработки: Большой Шоу</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Roboto) -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e5e7eb;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Timeline Connector Line */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 2rem; /* Adjust based on icon size */
+            width: 2px;
+            background: #e5e7eb;
+            z-index: 0;
+        }
+
+        /* Card Hover Effects */
+        .week-card {
+            transition: all 0.3s ease;
+        }
+        .week-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Code Block Styling */
+        pre code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Syntax Highlighting Simulation */
+        .kwd { color: #c678dd; } /* Keyword */
+        .str { color: #98c379; } /* String */
+        .typ { color: #e5c07b; } /* Type */
+        .fun { color: #61afef; } /* Function */
+        .com { color: #5c6370; font-style: italic; } /* Comment */
+        .num { color: #d19a66; } /* Number */
+
+        /* Checkbox Animation */
+        .check-circle {
+            transition: all 0.2s;
+        }
+        .checklist-item.checked .check-circle {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+        .checklist-item.checked span {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                    BS
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">BigShow Challenge</h1>
+                    <p class="text-xs text-gray-500">Android Development Roadmap</p>
+                </div>
+            </div>
+            <button onclick="toggleAllChecklists()" class="text-sm text-purple-600 hover:text-purple-800 font-medium transition-colors">
+                <i class="fas fa-check-double mr-1"></i> Отметить всё
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        
+        <!-- Intro Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="far fa-calendar-alt"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Длительность</p>
+                    <p class="text-lg font-bold text-gray-900">8 Недель</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4">
+                <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fab fa-android"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Стек</p>
+                    <p class="text-lg font-bold text-gray-900">Kotlin + MVVM</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Ключевая фича</p>
+                    <p class="text-lg font-bold text-gray-900">ML Kit Face Detection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Container -->
+        <div class="relative timeline-line pl-8 space-y-12" id="roadmap-container">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12 py-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2023 BigShow Development Team. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const roadmapData = [
+            {
+                week: 1,
+                title: "Подготовка и настройка",
+                color: "blue",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Настройка среды",
+                        desc: "Установка Android Studio Hedgehog+, SDK, эмуляторов.",
+                        code: {
+                            filename: "Project Setup",
+                            language: "kotlin",
+                            content: `// 1. Установка Android Studio Hedgehog или выше
+// 2. Настройка SDK, эмуляторов
+// 3. Создание нового проекта:
+
+- Имя: "BigShowSeriousChallenge"
+- Пакет: ru.bigshow.seriouschallenge
+- Минимальная SDK: API 24 (Android 7.0)
+- Язык: Kotlin
+- Архитектура: MVVM`
+                        }
+                    },
+                    {
+                        day: "День 3-4",
+                        title: "Базовая структура",
+                        desc: "Организация папок по слоям Clean Architecture.",
+                        code: {
+                            filename: "Directory Structure",
+                            language: "bash",
+                            content: `app/
+├── src/main/
+│   ├── java/ru/bigshow/seriouschallenge/
+│   │   ├── data/           # Данные и API
+│   │   ├── domain/         # Бизнес-логика
+│   │   ├── presentation/   # UI и ViewModels
+│   │   └── di/            # Dependency Injection
+│   ├── res/
+│   └── assets/           # Видеофайлы для тестирования`
+                        }
+                    },
+                    {
+                        day: "День 5",
+                        title: "Зависимости",
+                        desc: "Подключение CameraX, ML Kit, ExoPlayer.",
+                        code: {
+                            filename: "build.gradle (Module: app)",
+                            language: "kotlin",
+                            content: `dependencies {
+    // CameraX
+    implementation "androidx.camera:camera-camera2:1.3.0"
+    implementation "androidx.camera:camera-lifecycle:1.3.0"
+    implementation "androidx.camera:camera-view:1.3.0"
+    
+    // ML Kit Face Detection
+    implementation "com.google.mlkit:face-detection:16.1.5"
+    
+    // ExoPlayer для видео
+    implementation "com.google.android.exoplayer:exoplayer:2.19.1"
+    
+    // Architecture Components
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2"
+    
+    // Navigation
+    implementation "androidx.navigation:navigation-fragment-ktx:2.7.0"
+    
+    // DI
+    implementation "io.insert-koin:koin-android:3.4.3"
+}`
+                        }
+                    },
+                    {
+                        day: "День 6-7",
+                        title: "Макеты и Навигация",
+                        desc: "Создание графа навигации между экранами.",
+                        code: {
+                            filename: "nav_graph.xml",
+                            language: "xml",
+                            content: `<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splashFragment">
+    
+    <fragment android:id="@+id/splashFragment" ... />
+    <fragment android:id="@+id/mainMenuFragment" ... />
+    <fragment android:id="@+id/gameFragment" ... />
+    <fragment android:id="@+id/resultsFragment" ... />
+</navigation>`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 2,
+                title: "Система распознавания улыбки",
+                color: "purple",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Менеджер разрешений",
+                        desc: "Запрос прав на камеру и обработка ответов пользователя.",
+                        code: {
+                            filename: "PermissionManager.kt",
+                            language: "kotlin",
+                            content: `class PermissionManager(private val activity: FragmentActivity) {
+    companion object {
+        const val CAMERA_PERMISSION_CODE = 1001
+        val REQUIRED_PERMISSIONS = arrayOf(Manifest.permission.CAMERA)
+    }
+    
+    fun checkAllPermissions(): Boolean {
+        return REQUIRED_PERMISSIONS.all { permission ->
+            ContextCompat.checkSelfPermission(activity, permission) == 
+            PackageManager.PERMISSION_GRANTED
+        }
+    }
+    
+    fun requestPermissions() {
+        ActivityCompat.requestPermissions(
+            activity, 
+            REQUIRED_PERMISSIONS, 
+            CAMERA_PERMISSION_CODE
+        )
+    }
+    
+    fun handlePermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
+        return if (requestCode == CAMERA_PERMISSION_CODE) {
+            grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        } else false
+    }
+}`
+                        }
+                    },
+                    {
+                        day: "День 3-4",
+                        title: "Детектор улыбки",
+                        desc: "Логика анализа изображения с помощью ML Kit.",
+                        code: {
+                            filename: "SmileDetector.kt",
+                            language: "kotlin",
+                            content: `class SmileDetector {
+    private val faceDetector by lazy {
+        FaceDetection.getClient(
+            FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+                .build()
+        )
+    }
+    
+    suspend fun detectSmile(image: Image): DetectionResult = withContext(Dispatchers.IO) {
+        try {
+            val inputImage = InputImage.fromMediaImage(image, image.imageInfo.rotationDegrees)
+            val faces = faceDetector.process(inputImage).await()
+            
+            val hasSmile = faces.any { face ->
+                face.smilingProbability?.let { it > smileThreshold } ?: false
+            }
+            
+            return@withContext DetectionResult(hasSmile, maxProbability)
+        } catch (e: Exception) {
+            Log.e("SmileDetector", "Error: \${e.message}")
+            DetectionResult(false, 0f)
+        }
+    }
+    
+    data class DetectionResult(val hasSmile: Boolean, val probability: Float)
+}`
+                        }
+                    },
+                    {
+                        day: "День 5-7",
+                        title: "Камера в реальном времени",
+                        desc: "Интеграция CameraX с анализатором изображений.",
+                        code: {
+                            filename: "CameraManager.kt",
+                            language: "kotlin",
+                            content: `class CameraManager(private val context: Context, private val lifecycleOwner: LifecycleOwner) {
+    
+    fun initializeCamera(previewView: PreviewView, onSmileDetected: (Boolean, Float) -> Unit) {
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        
+        cameraProviderFuture.addListener({
+            bindCameraUseCases(previewView, onSmileDetected)
+        }, ContextCompat.getMainExecutor(context))
+    }
+    
+    private fun bindCameraUseCases(previewView: PreviewView, onSmileDetected: (Boolean, Float) -> Unit) {
+        val imageAnalysis = ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .setTargetResolution(Size(640, 480))
+            .build()
+            .also { analysis ->
+                analysis.setAnalyzer(ContextCompat.getMainExecutor(context)) { image ->
+                    lifecycleScope.launch {
+                        smileDetector?.detectSmile(image)?.let { result ->
+                            onSmileDetected(result.hasSmile, result.probability)
+                        }
+                        image.close()
+                    }
+                }
+            }
+        
+        cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_FRONT_CAMERA, preview, imageAnalysis)
+    }
+}`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 3,
+                title: "Игровой движок и логика",
+                color: "indigo",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Модели данных",
+                        desc: "Структуры для сессии игры, сложности и скетчей.",
+                        code: {
+                            filename: "GameModels.kt",
+                            language: "kotlin",
+                            content: `data class GameSession(
+    val sessionId: String = UUID.randomUUID().toString(),
+    val playerName: String,
+    val difficulty: GameDifficulty,
+    var status: GameStatus = GameStatus.READY
+)
+
+enum class GameDifficulty(val displayName: String, val smileThreshold: Float) {
+    EASY("Норма", 0.8f),
+    MEDIUM("Не норма!", 0.6f),
+    HARD("Вызов Ивана", 0.4f)
+}
+
+enum class GameStatus { READY, RUNNING, PAUSED, FINISHED, FAILED }
+
+data class SketchVideo(
+    val id: String,
+    val title: String,
+    val videoUrl: String,
+    val duration: Int, 
+    val laughIntensity: Int // 1-10
+)`
+                        }
+                    },
+                    {
+                        day: "День 3-4",
+                        title: "Игровой менеджер",
+                        desc: "Управление состоянием игры, таймерами и счетом.",
+                        code: {
+                            filename: "GameEngine.kt",
+                            language: "kotlin",
+                            content: `class GameEngine {
+    private var gameSession: GameSession? = null
+    
+    fun startNewGame(playerName: String, difficulty: GameDifficulty) {
+        gameSession = GameSession(playerName = playerName, difficulty = difficulty)
+        loadRandomSketch(difficulty)
+        _gameState.value = GameState.Ready(sketch = currentSketch!!, timeLeft = currentSketch!!.duration)
+    }
+    
+    fun onSmileDetected() {
+        if (gameSession?.status != GameStatus.RUNNING) return
+        
+        gameSession?.smilesDetected = (gameSession?.smilesDetected ?: 0) + 1
+        
+        if (gameSession?.smilesDetected ?: 0 >= 3) { 
+            finishGame(false) // Проигрыш
+        }
+    }
+    
+    sealed class GameState {
+        object Idle : GameState()
+        data class Running(val sketch: SketchVideo, val timeLeft: Int, val smilesDetected: Int) : GameState()
+        data class Finished(val isVictory: Boolean, val session: GameSession) : GameState()
+    }
+}`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 4,
+                title: "Пользовательский интерфейс",
+                color: "pink",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Экран меню",
+                        desc: "Выбор сложности и старт игры.",
+                        code: {
+                            filename: "fragment_menu.xml",
+                            language: "xml",
+                            content: `<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="32dp">
+        
+        <TextView
+            android:text="Большое шоу: Вызов на серьёзность"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+            
+        <RadioGroup android:id="@+id/difficultyGroup">
+            <RadioButton android:id="@+id/difficultyEasy" android:text="Норма" />
+            <RadioButton android:id="@+id/difficultyMedium" android:text="Не норма!" />
+            <RadioButton android:id="@+id/difficultyHard" android:text="Вызов Ивана" />
+        </RadioGroup>
+        
+        <Button android:id="@+id/btnStartGame" android:text="Начать игру" />
+    </LinearLayout>
+</ScrollView>`
+                        }
+                    },
+                    {
+                        day: "День 3-4",
+                        title: "Игровой экран",
+                        desc: "Оверлей поверх видеоплеера с камерой.",
+                        code: {
+                            filename: "fragment_game.xml",
+                            language: "xml",
+                            content: `<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    
+    <com.google.android.exoplayer2.ui.PlayerView
+        android:id="@+id/playerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    
+    <LinearLayout
+        android:background="#80000000"
+        android:padding="16dp">
+        <TextView android:id="@+id/tvTimer" android:text="30" android:textSize="48sp" />
+        <TextView android:id="@+id/tvSmiles" android:text="Улыбки: 0/3" />
+    </LinearLayout>
+    
+    <androidx.camera.view.PreviewView
+        android:id="@+id/cameraPreview"
+        android:layout_width="120dp"
+        android:layout_height="160dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="16dp" />
+</RelativeLayout>`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 5,
+                title: "Интеграция и тестирование",
+                color: "orange",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "База данных Room",
+                        desc: "Сохранение результатов игр локально.",
+                        code: {
+                            filename: "GameDatabase.kt",
+                            language: "kotlin",
+                            content: `@Database(entities = [GameResult::class], version = 1)
+abstract class GameDatabase : RoomDatabase() {
+    abstract fun gameResultDao(): GameResultDao
+}
+
+@Entity(tableName = "game_results")
+data class GameResult(
+    @PrimaryKey val sessionId: String,
+    val playerName: String,
+    val score: Int,
+    val date: Long
+)
+
+@Dao
+interface GameResultDao {
+    @Insert suspend fun insertResult(result: GameResult)
+    @Query("SELECT * FROM game_results ORDER BY score DESC") suspend fun getAllResults(): List<GameResult>
+}`
+                        }
+                    },
+                    {
+                        day: "День 3-4",
+                        title: "Звуковые эффекты",
+                        desc: "SoundPool для реакции на улыбку и конца игры.",
+                        code: {
+                            filename: "SoundManager.kt",
+                            language: "kotlin",
+                            content: `class SoundManager(private val context: Context) {
+    private var soundPool: SoundPool
+    
+    init {
+        soundPool = SoundPool.Builder().setMaxStreams(3).build()
+        sounds[SoundType.SMILE_DETECTED] = soundPool.load(context, R.raw.smile_alert, 1)
+        sounds[SoundType.GAME_OVER] = soundPool.load(context, R.raw.game_over, 1)
+    }
+    
+    fun playSound(soundType: SoundType) {
+        sounds[soundType]?.let { soundId ->
+            soundPool.play(soundId, 1.0f, 1.0f, 1, 0, 1.0f)
+        }
+    }
+}`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 6,
+                title: "Полировка и оптимизация",
+                color: "teal",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Анимации",
+                        desc: "Визуальная реакция интерфейса на события.",
+                        code: {
+                            filename: "SmileDetectionAnimation.kt",
+                            language: "kotlin",
+                            content: `class SmileDetectionAnimation(private val view: View) {
+    fun triggerSmileAnimation() {
+        val scaleX = ObjectAnimator.ofFloat(view, "scaleX", 1f, 1.2f, 1f)
+        val scaleY = ObjectAnimator.ofFloat(view, "scaleY", 1f, 1.2f, 1f)
+        
+        AnimatorSet().apply {
+            playTogether(scaleX, scaleY)
+            duration = 300
+            start()
+        }
+    }
+}`
+                        }
+                    },
+                    {
+                        day: "День 5-7",
+                        title: "Бета-тестирование",
+                        desc: "Сбор обратной связи и закрытие багов.",
+                        checklist: [
+                            "Протестировано на 5+ устройствах",
+                            "Проверка работы на слабом интернете",
+                            "Сбор логов через Firebase Crashlytics"
+                        ]
+                    }
+                ]
+            },
+            {
+                week: 7,
+                title: "Подготовка к публикации",
+                color: "red",
+                days: [
+                    {
+                        day: "День 1-2",
+                        title: "Контент магазина",
+                        desc: "Скриншоты, иконки, описание.",
+                        checklist: [
+                            "Скриншоты (5-8 штук)",
+                            "Промо-видео (30 сек)",
+                            "Иконка 1024x1024",
+                            "Текст описания (RU/EN)"
+                        ]
+                    },
+                    {
+                        day: "День 5-7",
+                        title: "Юридические аспекты",
+                        desc: "Политика конфиденциальности.",
+                        code: {
+                            filename: "Privacy Policy Summary",
+                            language: "markdown",
+                            content: `1. Сбор данных: Камера используется только для распознавания.
+2. Хранение: Видео не сохраняется.
+3. Аналитика: Firebase Analytics.
+4. Контакты: support@bigshow-game.ru`
+                        }
+                    }
+                ]
+            },
+            {
+                week: 8,
+                title: "Запуск и мониторинг",
+                color: "green",
+                days: [
+                    {
+                        day: "День 1",
+                        title: "Релиз",
+                        desc: "Публикация в Google Play Console.",
+                        checklist: [
+                            "Сборка AAB",
+                            "Подписание ключом",
+                            "Отправка на ревью"
+                        ]
+                    },
+                    {
+                        day: "День 4-7",
+                        title: "Мониторинг",
+                        desc: "Аналитика после запуска.",
+                        code: {
+                            filename: "AnalyticsTracker.kt",
+                            language: "kotlin",
+                            content: `class AnalyticsTracker {
+    fun trackGameSession(session: GameSession) {
+        Firebase.analytics.logEvent("game_completed") {
+            param("difficulty", session.difficulty.name)
+            param("duration", session.endTime - session.startTime)
+            param("victory", session.status == GameStatus.FINISHED)
+        }
+    }
+}`
+                        }
+                    }
+                ]
+            }
+        ];
+
+        function renderRoadmap() {
+            const container = document.getElementById('roadmap-container');
+            let html = '';
+
+            roadmapData.forEach((week, index) => {
+                let daysHtml = '';
+                
+                week.days.forEach(day => {
+                    let codeBlock = '';
+                    if (day.code) {
+                        // Simple syntax highlighting simulation
+                        let highlightedCode = day.code.content
+                            .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                            .replace(/\b(class|fun|val|var|object|sealed|interface|enum|data|override|private|public|protected|internal|return|if|else|try|catch|throw|when|for|in|is|as|by|init)\b/g, '<span class="kwd">$1</span>')
+                            .replace(/\b(String|Int|Float|Boolean|Long|List|Map|Array|Context|Activity|View|ViewModel|LiveData|StateFlow|MutableStateFlow|UUID)\b/g, '<span class="typ">$1</span>')
+                            .replace(/("[^"]*")/g, '<span class="str">$1</span>')
+                            .replace(/(\/\/.*)/g, '<span class="com">$1</span>')
+                            .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+
+                        codeBlock = `
+                            <div class="mt-4 bg-gray-900 rounded-lg overflow-hidden shadow-inner border border-gray-700">
+                                <div class="bg-gray-800 px-4 py-2 text-xs text-gray-400 flex justify-between items-center">
+                                    <span>${day.code.filename}</span>
+                                    <span class="uppercase">${day.code.language}</span>
+                                </div>
+                                <div class="p-4 overflow-x-auto">
+                                    <pre><code>${highlightedCode}</code></pre>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let checklistHtml = '';
+                    if (day.checklist) {
+                        checklistHtml = `
+                            <ul class="mt-4 space-y-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                ${day.checklist.map(item => `
+                                    <li class="checklist-item flex items-start cursor-pointer select-none" onclick="toggleCheck(this)">
+                                        <div class="check-circle w-5 h-5 rounded-full border-2 border-gray-400 mr-3 flex-shrink-0 flex items-center justify-center mt-0.5">
+                                            <i class="fas fa-check text-xs opacity-0"></i>
+                                        </div>
+                                        <span class="text-sm text-gray-700">${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        `;
+                    }
+
+                    daysHtml += `
+                        <div class="relative pl-8 pb-8 last:pb-0 group">
+                            <div class="absolute left-0 top-0 w-4 h-4 rounded-full bg-${week.color}-500 border-4 border-white shadow-md z-10 group-hover:scale-125 transition-transform"></div>
+                            
+                            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 week-card relative overflow-hidden">
+                                <div class="absolute top-0 right-0 p-4 opacity-5 text-6xl font-bold text-${week.color}-500 select-none pointer-events-none">
+                                    ${week.week}
+                                </div>
+                                
+                                <div class="flex items-baseline mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-${week.color}-600 bg-${week.color}-50 px-2 py-1 rounded mr-3">
+                                        ${day.day}
+                                    </span>
+                                    <h3 class="text-lg font-bold text-gray-900">${day.title}</h3>
+                                </div>
+                                
+                                <p class="text-gray-600 mb-4">${day.desc}</p>
+                                
+                                ${codeBlock}
+                                ${checklistHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="relative">
+                        <div class="flex items-center mb-6">
+                            <div class="w-10 h-10 rounded-full bg-${week.color}-600 text-white flex items-center justify-center font-bold shadow-lg z-10 mr-4">
+                                ${week.week}
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800">${week.title}</h2>
+                        </div>
+                        <div class="pl-2">
+                            ${daysHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleCheck(element) {
+            element.classList.toggle('checked');
+            const icon = element.querySelector('.fa-check');
+            if (element.classList.contains('checked')) {
+                icon.classList.remove('opacity-0');
+            } else {
+                icon.classList.add('opacity-0');
+            }
+        }
+
+        function toggleAllChecklists() {
+            const allItems = document.querySelectorAll('.checklist-item');
+            const areAllChecked = Array.from(allItems).every(item => item.classList.contains('checked'));
+            
+            allItems.forEach(item => {
+                if (areAllChecked) {
+                    item.classList.remove('checked');
+                    item.querySelector('.fa-check').classList.add('opacity-0');
+                } else {
+                    item.classList.add('checked');
+                    item.querySelector('.fa-check').classList.remove('opacity-0');
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', renderRoadmap);
+
+    </script>
+</body>
+</html>
+```
